@@ -31,9 +31,11 @@ export default function Home() {
   const [error, setError] = useState('')
   const [shareUrl, setShareUrl] = useState('')
   const [copied, setCopied] = useState(false)
+  const [copiedLink, setCopiedLink] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
   const proposalRef = useRef<HTMLDivElement>(null)
+  const shareUrlRef = useRef<HTMLDivElement>(null)
 
   async function generateProposal() {
     if (!jobDescription.trim()) {
@@ -93,6 +95,9 @@ export default function Home() {
       const url = `${window.location.origin}/p/${data.id}`
       setShareUrl(url)
       setSaved(true)
+      setTimeout(() => {
+        shareUrlRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      }, 100)
     } catch {
       setError('Could not save proposal. Check Supabase config.')
     } finally {
@@ -100,10 +105,15 @@ export default function Home() {
     }
   }
 
-  async function copyText(text: string) {
+  async function copyText(text: string, isLink = false) {
     await navigator.clipboard.writeText(text)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+    if (isLink) {
+      setCopiedLink(true)
+      setTimeout(() => setCopiedLink(false), 3000)
+    } else {
+      setCopied(true)
+      setTimeout(() => setCopied(false), 3000)
+    }
   }
 
   function loadExample() {
@@ -398,9 +408,8 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* Share URL */}
               {shareUrl && (
-                <div style={{
+                <div ref={shareUrlRef} style={{
                   padding: '16px 24px', borderTop: '1px solid var(--border)',
                   background: '#F0FDF6', display: 'flex', alignItems: 'center', gap: 12,
                 }}>
@@ -414,8 +423,8 @@ export default function Home() {
                       {shareUrl}
                     </a>
                   </div>
-                  <ActionButton onClick={() => copyText(shareUrl)} icon="copy">
-                    Copy link
+                  <ActionButton onClick={() => copyText(shareUrl, true)} icon="copy">
+                    {copiedLink ? '✓ Copied!' : 'Copy link'}
                   </ActionButton>
                 </div>
               )}
